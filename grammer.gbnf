@@ -1,0 +1,22 @@
+root   ::= object
+object ::= "{" ws pair (ws "," ws pair)* ws "}" | "{" ws "}"
+pair   ::= string ws ":" ws value
+value  ::= object | array | string | number | "true" | "false" | "null"
+
+# Restrict to either tool call or final_answer
+root ::= tool_call | final_answer
+
+tool_call ::= "{\"tool\":" ws string ws ",\"arguments\":" ws object ws "}"
+final_answer ::= "{\"final_answer\":" ws string ws "}"
+
+# JSON terminals (string/number) kept generic:
+string ::= "\"" char* "\""
+char   ::= [^\\"\u0000-\u001F] | escape
+escape ::= "\\" ["\\/bfnrt] | "\\u" hex hex hex hex
+hex    ::= [0-9a-fA-F]
+number ::= "-"? int frac? exp?
+int    ::= "0" | [1-9][0-9]*
+frac   ::= "." [0-9]+
+exp    ::= [eE] [+-]? [0-9]+
+ws     ::= [ \t\n\r]*
+array  ::= "[" ws (value (ws "," ws value)*)? ws "]"
