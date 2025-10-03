@@ -1,6 +1,6 @@
 # train_fc_tinyllama.py
 from datasets import load_dataset
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, AutoConfig
 from trl import SFTTrainer
 from peft import LoraConfig
 import transformers, torch
@@ -40,6 +40,7 @@ bnb_config = transformers.BitsAndBytesConfig(
 model = AutoModelForCausalLM.from_pretrained(
     MODEL_ID, quantization_config=bnb_config, device_map="auto"
 )
+config = AutoConfig.from_pretrained(MODEL_ID)
 
 peft_config = LoraConfig(
     r=16, lora_alpha=32, lora_dropout=0.05,
@@ -48,13 +49,9 @@ peft_config = LoraConfig(
 
 trainer = SFTTrainer(
     model=model,
-    tokenizer=tok,
     train_dataset=ds["train"],
     eval_dataset=ds["eval"],
     peft_config=peft_config,
-    dataset_text_field="text",
-    max_seq_length=1024,
-    packing=True,
     args=transformers.TrainingArguments(
         per_device_train_batch_size=4,
         gradient_accumulation_steps=4,
@@ -72,4 +69,5 @@ trainer = SFTTrainer(
 
 trainer.train()
 trainer.save_model("out-fc-tinyllama-merged")      # merges LoRA into base
+config.save_pretrained("out-fc-tinyllama-merged")
 tok.save_pretrained("out-fc-tinyllama-merged")

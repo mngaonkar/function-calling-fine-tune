@@ -3,4 +3,5 @@ transformers
 trl
 peft
 bitsandbytes
+mistral_common
 
